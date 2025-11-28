@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人叙事</title>
+    <!-- 引入 Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind 配置 --><script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // 干净现代的无衬线字体（用于正文和UI）
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        // 经典优雅的衬线字体（用于标题，模仿图片风格）
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        // 核心：墨绿色背景色 (Olive Green) - #3D422F
+                        'dark-bg': '#3D422F', 
+                        'soft-white': '#EDEDED',
+                        'subtle-gray': '#B0B0B0', 
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 引入 Inter 和 Playfair Display 字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+        /* ---------------------------------------------------- */
+        /* 核心毛玻璃样式 (Frosted Glass) */
+        /* ---------------------------------------------------- */
+        .frosted-glass {
+            /* 关键的毛玻璃效果 */
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            /* 极低透明度的白色叠加层，使其在深背景上通透 */
+            background-color: rgba(255, 255, 255, 0.08);
+            /* 细微的边框光晕 */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        #modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .modal-transition {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        /* 悬停时的卡片微动效 */
+        .hover-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            /* 与背景色 #3D422F 相匹配的阴影 */
+            box-shadow: 0 10px 20px rgba(61, 66, 47, 0.6); 
+        }
+        .hover-card {
+            transition: all 0.2s ease-out;
+        }
+
+        /* 新增：模拟标题幻灯片的戏剧化效果 */
+        .hero-image-panel {
+            /* 使用稍浅的背景色作为图片占位符的衬底，模拟建筑的石材感 */
+            background-color: #555c42; 
+        }
+
+        /* ---------------------------------------------------- */
+        /* 英雄区头像背景样式 */
+        /* ---------------------------------------------------- */
+        .profile-hero {
+            position: relative;
+            /* 确保内容不溢出 */
+            overflow: hidden; 
+        }
+        .profile-bg-image {
+            /* 绝对定位，占据左侧空间 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            /* 约占据 60% 的宽度，与右侧文字区域留白 */
+            width: 60%; 
+            height: 100%;
+            object-fit: cover;
+            /* 增加对比度，使其更具视觉冲击力 */
+            filter: grayscale(80%) brightness(110%);
+            /* 确保图片在文字下方 */
+            z-index: 10;
+        }
+        .profile-text-content {
+            position: relative;
+            z-index: 20; /* 确保文字在图片上方 */
+        }
+        
+        /* ---------------------------------------------------- */
+        /* 新增：轮播图（Slider）样式 */
+        /* ---------------------------------------------------- */
+        .slider-container {
+            /* 限制高度，保证全宽视觉效果 */
+            height: 300px; 
+            position: relative;
+        }
+        .slide-track {
+            display: flex;
+            /* 确保子元素宽度超出容器，形成可滑动的空间 */
+            width: 100%; 
+            height: 100%;
+            /* 添加过渡效果，使滑动平滑 */
+            transition: transform 0.5s ease-in-out; 
+        }
+        .slide-item {
+            /* 关键：每个图片占据父容器的 100% 宽度，并保持不可收缩 */
+            min-width: 100%; 
+            height: 100%;
+            overflow: hidden;
+        }
+        .slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 确保图片覆盖整个区域 */
+        }
+        /* 轮播图导航按钮样式 */
+        .slider-nav-btn {
+            @apply absolute top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/30 text-white/80 hover:bg-black/60 transition z-30;
+        }
+
+    </style>
+</head>
+
+<body class="bg-dark-bg font-sans text-soft-white antialiased">
+
+    <!-- 顶栏/导航栏 - 毛玻璃效果 --><header id="navbar" class="fixed top-0 left-0 right-0 z-40 p-4 frosted-glass shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- 导航标题使用衬线字体，更具个人感 --><h1 class="text-xl font-serif font-bold tracking-wider italic">个人叙事</h1>
+            <nav class="hidden md:flex space-x-6 text-sm text-subtle-gray">
+                <a href="#story" class="hover:text-soft-white transition">旅程</a>
+                <a href="#hobbies" class="hover:text-soft-white transition">爱好</a>
+                <a href="#growth" class="hover:text-soft-white transition">成长与感悟</a> <!-- 新增导航链接 --></nav>
+        </div>
+    </header>
+
+    <!-- 主内容区域 --><main class="max-w-7xl mx-auto pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+
+        <!-- 英雄区 & 简介：启动叙事 - 采用新的图文叠加布局 --><section id="story" class="grid md:grid-cols-5 gap-0 items-start mb-24 rounded-2xl overflow-hidden shadow-2xl profile-hero bg-dark-bg">
+            
+            <!-- 左侧：放大后的头像作为背景图层 --><img src="/api/retrieval/id/a6184a205a2df6a1656c07a3c301d0a5" 
+                 alt="您的个人头像" 
+                 class="profile-bg-image opacity-70">
+
+            <!-- 右侧：文字/简介/行动点面板 (全部文字内容) --><div class="md:col-span-5 grid grid-cols-5 min-h-[400px]">
+                
+                <!-- 左侧占位符（让出空间给头像）--><div class="md:col-span-3 h-full">
+                    <!-- 仅用于移动端显示，防止内容被头像遮挡 -->
+                    <div class="md:hidden p-8">
+                         <img src="/api/retrieval/id/a6184a205a2df6a1656c07a3c301d0a5" alt="您的个人头像" class="w-20 h-20 rounded-full object-cover border-2 border-soft-white/50 shadow-lg mb-4">
+                         <p class="text-2xl font-semibold text-soft-white">张湘</p>
+                    </div>
+                </div>
+
+                <!-- 右侧文字内容面板 (2/5 宽度) --><div class="md:col-span-2 p-8 h-full space-y-6 bg-dark-bg/90 profile-text-content frosted-glass">
+                    
+                    <h2 class="text-4xl font-serif font-bold italic text-soft-white">张湘</h2>
+                    <p class="text-lg font-light text-subtle-gray italic pb-4 border-b border-soft-white/10">澳门科技大学-市场营销</p>
+                    
+                    <h3 class="text-3xl font-serif font-bold italic text-soft-white">个人旅程</h3>
+                    
+                    <div class="space-y-4 text-base text-subtle-gray leading-relaxed">
+                        <p>
+                            你好，很高兴能够遇见你～ 这里是记录我的成长与个人思考的小小天地
+                        </p>
+                        <p>
+                            在我人生过去的21年，经历了很多欢乐与痛苦，这是我生命的一部份。我只是希望没有白来人间一趟，享受每一缕阳光，偶尔做些有意义的事情。
+                        </p>
+                    </div>
+
+                    <!-- 重点联系方式：已改为 mailto 链接，以去除对 JS 的依赖 --><a href="mailto:contact@yourname.art" class="w-full mt-4 px-6 py-3 bg-soft-white text-dark-bg font-semibold rounded-lg shadow-lg hover:bg-subtle-gray hover:text-soft-white transition hover-card flex justify-center">
+                        zhangxiang0614@gmail.com
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 爱好与关键洞察 - 替换为个人爱好 --><section id="hobbies" class="mb-24">
+            <!-- 标题采用衬线字体，与整体风格统一 --><h2 class="text-4xl font-serif font-bold italic mb-10 border-b border-soft-white/10 pb-4">我的爱好</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 爱好卡片 1: 摄影 --><div data-hobby="photography" class="hobby-card frosted-glass p-6 rounded-xl cursor-pointer hover-card">
+                    <span class="text-3xl mb-3 block"></span>
+                    <h3 class="text-xl font-semibold mb-2 font-serif">摄影与光影</h3>
+                    <p class="text-subtle-gray text-sm">定格那些美好与难忘的时光</p>
+                </div>
+
+                <!-- 爱好卡片 2: 旅行 --><div data-hobby="travel" class="hobby-card frosted-glass p-6 rounded-xl cursor-pointer hover-card">
+                    <span class="text-3xl mb-3 block"></span>
+                    <h3 class="text-xl font-semibold mb-2 font-serif">探索与旅行</h3>
+                    <p class="text-subtle-gray text-sm">昼短苦夜长 何不秉烛游</p>
+                </div>
+
+                <!-- 爱好卡片 3: 阅读 --><div data-hobby="reading" class="hobby-card frosted-glass p-6 rounded-xl cursor-pointer hover-card">
+                    <span class="text-3xl mb-3 block"></span>
+                    <h3 class="text-xl font-semibold mb-2 font-serif">阅读与思考</h3>
+                    <p class="text-subtle-gray text-sm">阅读是与世界和自我的对话</p>
+                </div>
+            </div>
+            
+            <!-- 图像插入点 2 - 轮播图组件 -->
+            <figure class="w-full my-12 rounded-xl overflow-hidden shadow-xl relative slider-container">
+                <!-- 轮播图轨道容器 -->
+                <div id="image-slider-track" class="slide-track">
+                    <!-- 轮播图片列表 -->
+                    <!-- 照片 1: 海边日落 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/089a5ce1-8ec4-4494-ae8b-cc802960779f" alt="海边日落时的天空和云层，氛围感强">
+                    </div>
+                    <!-- 照片 2: 阴沉天下的海上桥梁 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/a835cfda-fd4c-4dd1-a34f-e744f992d9f4" alt="阴沉天色下的海上桥梁结构和船只">
+                    </div>
+                    <!-- 照片 3: 远景海面和山脉，蓝色调 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/cc0e6b24-0fe4-41f7-ae22-48a3e37d37af" alt="蓝色调的海面和远处的山脉剪影">
+                    </div>
+                    <!-- 照片 4: 城市黄昏，摩托车和水面 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/3f3cb261-5fd1-4698-836d-c6bd22d93404" alt="黄昏时分的城市天际线，前景有人骑着摩托车">
+                    </div>
+                    <!-- 照片 5: 雾气弥漫的湖泊和森林 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/ca0ea8a1-fa6e-484f-93fb-55cfea785f6f" alt="雾气笼罩的绿松石色湖泊和茂密的森林">
+                    </div>
+                    <!-- 照片 6: 澳门新葡京大酒店夜景 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/86c47e92-6c6f-484d-af28-4c57f1a7352c" alt="狭窄街道尽头被建筑包围的澳门标志性酒店夜景">
+                    </div>
+                    <!-- 照片 7: 天安门广场前的中老年男子 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/9883568b-d80-4336-9321-845cc35320dc" alt="一位中老年男子站在宏伟的建筑前，可能是天安门广场">
+                    </div>
+                    <!-- 照片 8: 秋日银杏树下的女子 -->
+                    <div class="slide-item">
+                        <img src="/api/retrieval/id/7cffde80-7048-4519-9732-2882ce93153f" alt="秋天的银杏树下，一位女士面带微笑">
+                    </div>
+                </div>
+
+                <!-- 导航按钮 - 上一张 -->
+                <button id="slider-prev-btn" class="slider-nav-btn left-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+
+                <!-- 导航按钮 - 下一张 -->
+                <button id="slider-next-btn" class="slider-nav-btn right-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+
+                <!-- 轮播图底部分页点 -->
+                <div id="slider-dots" class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2 z-30">
+                    <!-- Dots will be added by JS -->
+                </div>
+
+                <figcaption class="text-sm text-subtle-gray mt-2 absolute bottom-0 left-0 right-0 p-3 bg-black/40">
+                    图注：我的旅途与摄影作品集，记录了生活中那些值得被定格的瞬间。
+                </figcaption>
+            </figure>
+        </section>
+
+        <!-- 新增：成长与感悟模块 --><section id="growth" class="mb-24">
+            <h2 class="text-4xl font-serif font-bold italic mb-10 border-b border-soft-white/10 pb-4">成长与感悟</h2>
+
+            <!-- 成长区块 1: 图片左侧，文字右侧 --><div class="grid md:grid-cols-2 gap-8 items-center mb-16 frosted-glass p-6 rounded-xl shadow-xl">
+                <div class="relative rounded-lg overflow-hidden h-64 md:h-80 w-full">
+                    <img src="/api/retrieval/id/56d09c218d6e987c89f55f2425a74070" alt="山峦与云雾" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-300 hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-bg/40 to-transparent"></div>
+                    <p class="absolute bottom-4 left-4 text-xs text-soft-white/80">摄于2023年夏，阿尔卑斯山脉</p>
+                </div>
+                <div class="space-y-4 text-sm text-subtle-gray leading-relaxed">
+                    <h3 class="text-2xl font-serif font-bold italic text-soft-white">自然与自我</h3>
+                    <p>
+                        喜欢待在大自然中，磅礴的山峰或微弱的草苗，演绎生命的本真，脱离了一切生活中的苦恼，这一刻我才是我
+                    </p>
+                    <p>
+                        我是在山野里跑着长大的孩子，我明白内心深处对其的渴望，高中的时候感觉自己跟陶渊明很聊得来。世俗的欲望和山野的自由渴望，千年时光，人类仍然困在其中。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 成长区块 2: 图片右侧，文字左侧 --><div class="grid md:grid-cols-2 gap-8 items-center frosted-glass p-6 rounded-xl shadow-xl">
+                <div class="order-2 md:order-1 space-y-4 text-sm text-subtle-gray leading-relaxed">
+                    <h3 class="text-2xl font-serif font-bold italic text-soft-white">心灵所依</h3>
+                    <p>
+                        临近毕业，一直在思考自己的人生，究竟为了什么而活呢？工作金钱的目的是想让自己和家人过上更好更自由的生活，但是恰恰金钱是自由的枷锁
+                    </p>
+                    <p>
+                        是父母的第一个孩子，是家中的第一个小辈，是妹妹的姐姐。开始质疑自己是否被这些身份框住，但同时我清晰的认知到我享受这些爱。人类真的很奇妙，但我也爱他们。
+                    </p>
+                </div>
+                <div class="order-1 md:order-2 relative rounded-lg overflow-hidden h-64 md:h-80 w-full">
+                    <img src="/api/retrieval/id/5b211d08cf14578dfc2049e6ef7a5d91" alt="人与松林" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-300 hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-bg/40 to-transparent"></div>
+                    <p class="absolute bottom-4 left-4 text-xs text-soft-white/80">摄于2022年秋，新疆天山</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 页脚区域：将原联系方式板块内的页脚移至此处 --><footer class="mt-16 text-center text-subtle-gray text-xs py-8">
+        © 2024 Your Name. Built with Minimalist Aesthetic & Frosted Glass UI.
+    </footer>
+
+    <!-- 全局模态窗口 (Modal) 结构 - 采用毛玻璃效果 --><div id="modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal-transition opacity-0">
+        <div id="modal-container" class="frosted-glass rounded-2xl max-w-xl w-full p-8 relative shadow-2xl modal-transition scale-95">
+            
+            <button id="modal-close-btn" class="absolute top-4 right-4 text-soft-white hover:text-subtle-gray transition">
+                <!-- 关闭图标 X --><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            
+            <h3 id="modal-title" class="text-3xl font-bold mb-6 text-soft-white font-serif"></h3>
+            
+            <div class="space-y-6 text-lg text-subtle-gray">
+                <p id="modal-details" class="leading-relaxed"></p>
+                <div class="border-t border-soft-white/10 pt-4">
+                    <p class="font-semibold text-soft-white mb-2"></p>
+                    <p id="modal-project" class="leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原生 JavaScript 交互逻辑 --><script>
+        // 个人爱好详情数据结构
+        const hobbyData = {
+            photography: {
+                // 修复：缺少闭合双引号
+                title: "摄影与光影", // <-- 修复：添加了逗号
+                details:"刚开始喜欢摄影，是因为可以拍下眼前震撼人心的自然美景，通过拍摄、调色来展示自然的壮阔", // <-- 修复：添加了逗号
+                project: "从今年开始，慢慢记录起旅行时的自己和同伴，翻开相册时回忆总会傻笑，衷心的感到愉快和幸福，这是我对其新的定义——记录"},
+            travel: {
+                title: "探索与旅行",
+                // 修复：补充了缺失的文字和闭合双引号
+                details: "旅行是打破固有生活规律的方式。我喜欢深入当地社区、体验不同文化，这让我能更深刻的体会这个世界，也寻找自我",
+                project: "不是走马观花，大部份时间是一场灵魂的洗礼，我总是在生活中把自己养的很差，焦虑、睡眠不足、浪费人生，旅行会帮我找到对生活和世界的热爱"
+            },
+            reading: {
+                title: "阅读与思考",
+                details: "虽然是理科生，但是深谙均衡发展之道。最喜欢的是历史类书籍，很相信人类的劣根性，重复犯错。所以从历史中找现在，找未来，找自己。是我的老师。",
+                project: "阅读是一场深度的学习，生活和解决问题的底层逻辑就在其中，很感谢每一位作者老师的分享，坚持阅读和深度思考让我的生命变得更有深度。"
+            }
+        };
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContainer = document.getElementById('modal-container');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDetails = document.getElementById('modal-details');
+        const modalProject = document.getElementById('modal-project');
+        const hobbyCards = document.querySelectorAll('.hobby-card'); 
+        
+        // ----------------------------------------------------
+        // 1. 模态窗口控制函数
+        // ----------------------------------------------------
+
+        /**
+         * 打开模态窗口并填充内容
+         */
+        function openModal(key) {
+            const data = hobbyData[key];
+            if (!data) return;
+
+            // 填充内容
+            modalTitle.innerHTML = data.title;
+            modalDetails.textContent = data.details;
+            // 确保查询选择器在模态框容器内
+            const projectTitle = modalContainer.querySelector('.font-semibold');
+            if (projectTitle) {
+                projectTitle.textContent = '';
+            }
+            modalProject.innerHTML = data.project;
+
+            // 显示模态框，并添加过渡类
+            modalOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                modalOverlay.classList.remove('opacity-0');
+                modalContainer.classList.remove('scale-95');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden'; // 禁用背景滚动
+        }
+
+        /**
+         * 关闭模态窗口
+         */
+        function closeModal() {
+            // 添加过渡类并移除显示
+            modalOverlay.classList.add('opacity-0');
+            modalContainer.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+            }, 300);
+
+            document.body.style.overflow = ''; // 恢复背景滚动
+        }
+
+        // 绑定爱好卡片的点击事件
+        hobbyCards.forEach(card => {
+            card.addEventListener('click', () => {
+                // 使用 data-hobby 属性
+                const key = card.getAttribute('data-hobby');
+                openModal(key);
+            });
+        });
+
+        // 绑定模态框的关闭事件
+        document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+
+        // 绑定背景遮罩点击关闭事件
+        modalOverlay.addEventListener('click', (event) => {
+            // 只有点击到背景遮罩层时才关闭
+            if (event.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // ----------------------------------------------------
+        // 2. 轮播图控制逻辑
+        // ----------------------------------------------------
+        const sliderTrack = document.getElementById('image-slider-track');
+        const slides = sliderTrack.querySelectorAll('.slide-item');
+        const prevBtn = document.getElementById('slider-prev-btn');
+        const nextBtn = document.getElementById('slider-next-btn');
+        const dotsContainer = document.getElementById('slider-dots');
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+
+        /**
+         * 更新轮播图的显示位置
+         */
+        function updateSlider() {
+            // 计算位移百分比
+            const offset = -currentIndex * 100;
+            sliderTrack.style.transform = `translateX(${offset}%)`;
+            
+            // 更新分页点状态
+            updateDots();
+        }
+
+        /**
+         * 切换到下一张图片
+         */
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateSlider();
+        }
+
+        /**
+         * 切换到上一张图片
+         */
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+            updateSlider();
+        }
+
+        /**
+         * 初始化分页点
+         */
+        function initDots() {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.classList.add('w-3', 'h-3', 'rounded-full', 'bg-white/50', 'hover:bg-white', 'transition');
+                dot.setAttribute('data-index', i);
+                dot.addEventListener('click', () => {
+                    currentIndex = i;
+                    updateSlider();
+                });
+                dotsContainer.appendChild(dot);
+            }
+            updateDots();
+        }
+
+        /**
+         * 更新分页点的激活状态
+         */
+        function updateDots() {
+            dotsContainer.querySelectorAll('button').forEach((dot, index) => {
+                dot.classList.remove('bg-white', 'scale-125');
+                dot.classList.add('bg-white/50');
+                if (index === currentIndex) {
+                    dot.classList.add('bg-white', 'scale-125');
+                    dot.classList.remove('bg-white/50');
+                }
+            });
+        }
+
+        // 绑定事件监听器
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+
+        // 初始化轮播图和分页点
+        window.onload = function () {
+            // 确保在DOM加载完成后执行
+            updateSlider(); 
+            initDots();
+        }
+    </script>
+</body>
+</html>
